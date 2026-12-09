@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0947: OBSIDIAN PLANIMETER</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Top HUD Bar (Visible during PLAYING / PAUSED) -->
+    <header id="hud-bar" class="hidden" aria-label="Game HUD">
+      <div class="hud-group">
+        <div class="hud-pill">
+          <span class="hud-label">LEVEL</span>
+          <span id="hud-level" class="hud-value">1 / 5</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">GRID</span>
+          <span id="hud-grid" class="hud-value">5×5</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <div class="hud-pill hud-target">
+          <span class="hud-label">TARGET AREA</span>
+          <span id="hud-target-area" class="hud-value">6</span>
+        </div>
+        <div class="hud-pill hud-current">
+          <span class="hud-label">CURRENT AREA</span>
+          <span id="hud-current-area" class="hud-value">0</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">TRACE LEN</span>
+          <span id="hud-trace-len" class="hud-value">0</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">TARGETS</span>
+          <span id="hud-progress" class="hud-value">0 / 1</span>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="hud-pill">
+          <span class="hud-label">TIMER</span>
+          <span id="hud-timer" class="hud-value">02:00</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">LIVES</span>
+          <span id="hud-lives" class="hud-value">♥♥♥</span>
+        </div>
+        <div class="hud-pill hud-meter">
+          <span class="hud-label">FOG VIS</span>
+          <div class="meter-track"><div id="hud-fog-bar" class="meter-fill fog-fill"></div></div>
+          <span id="hud-fog-pct" class="hud-sub">100%</span>
+        </div>
+        <div class="hud-pill hud-hazard" id="hud-hazard-pill">
+          <span class="hud-label">HAZARD</span>
+          <span id="hud-hazard-status" class="hud-value safe">CALM</span>
+        </div>
+        <button id="btn-hud-sound" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-hud-pause" class="icon-btn" title="Pause (Esc / P)" aria-label="Pause Game">⏸</button>
+      </div>
+    </header>
+
+    <!-- Objective Banner -->
+    <div id="objective-banner" class="hidden">
+      <span class="obj-tag">OBJECTIVE</span>
+      <span id="hud-objective">Trace a closed boundary around 6 grid cells.</span>
+      <span id="hud-feedback" class="feedback-msg"></span>
+    </div>
+
+    <!-- Main Playfield Container -->
+    <main id="canvas-stage">
+      <canvas id="game-canvas" width="1120" height="680"></canvas>
+
+      <!-- Action Bar at bottom of canvas during gameplay -->
+      <div id="game-controls-bar" class="hidden">
+        <button id="btn-undo" class="action-btn" title="Undo last point (Backspace)">↶ Undo</button>
+        <button id="btn-reset-trace" class="action-btn" title="Reset current trace (R)">⟲ Reset Trace</button>
+        <button id="btn-validate" class="action-btn primary-glow" title="Complete &amp; Validate Territory (Enter)">✓ Validate Territory</button>
+      </div>
+
+      <!-- SCREEN 1: MAIN MENU -->
+      <section id="screen-menu" class="overlay-screen">
+        <div class="panel menu-panel">
+          <div class="logo-emblem" aria-hidden="true">
+            <svg viewBox="0 0 120 120" width="84" height="84">
+              <defs>
+                <linearGradient id="obsidianGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#2a1f3d"/>
+                  <stop offset="50%" stop-color="#0d0b14"/>
+                  <stop offset="100%" stop-color="#ff6a1a"/>
+                </linearGradient>
+              </defs>
+              <polygon points="60,6 110,36 96,98 24,98 10,36" fill="url(#obsidianGrad)" stroke="#ffb347" stroke-width="2.5"/>
+              <circle cx="60" cy="58" r="24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 3"/>
+              <circle cx="60" cy="58" r="7" fill="#ff7b29" stroke="#ffe49e" stroke-width="2"/>
+            </svg>
+          </div>
+          <p class="eyebrow">VOLCANIC GLASS QUARRY EXPEDITION</p>
+          <h1 class="game-title">G0947: OBSIDIAN PLANIMETER</h1>
+          <p class="subtitle">Trace vitric-edge boundaries, command ancient boundary wheels, and enclose exact obsidian territories amidst drifting quarry fog.</p>
+          <div class="menu-buttons">
+            <button id="btn-play" class="btn btn-primary">▶ Play Expedition</button>
+            <button id="btn-level-select" class="btn">◫ Level Selection</button>
+            <button id="btn-instructions" class="btn">📜 Instructions</button>
+            <button id="btn-settings" class="btn">⚙ Settings</button>
+            <button id="btn-menu-sound" class="btn">🔊 Sound: ON</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: LEVEL SELECTION -->
+      <section id="screen-level-select" class="overlay-screen hidden">
+        <div class="panel wide-panel">
+          <h2>Select Quarry Sector</h2>
+          <p class="panel-sub">Complete each sector to unlock the next. Progress &amp; best scores are saved automatically.</p>
+          <div id="level-grid" class="level-cards"></div>
+          <div class="panel-footer">
+            <button id="btn-levels-back" class="btn">← Back to Menu</button>
+            <button id="btn-reset-progress" class="btn btn-danger">Reset Saved Progress</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: INSTRUCTIONS -->
+      <section id="screen-instructions" class="overlay-screen hidden">
+        <div class="panel wide-panel">
+          <h2>Field Manual: Obsidian Planimeter</h2>
+          <div class="instructions-grid">
+            <div class="inst-card">
+              <h3>1. Vitric-Edge Tracing</h3>
+              <p>Connect adjacent grid intersections (horizontally or vertically) to form a <strong>closed non-intersecting loop</strong>. The boundary wheel rolls along your path, measuring trace length and enclosed area.</p>
+            </div>
+            <div class="inst-card">
+              <h3>2. Exact Area Enclosure</h3>
+              <p>Each sector demands one or more target territories of an <strong>exact grid-cell area</strong>. Enclosing too few or too many cells—or crossing your own path—will fail validation and cost a life.</p>
+            </div>
+            <div class="inst-card">
+              <h3>3. Quarry Hazards &amp; Fog</h3>
+              <p><strong>Drifting Fog</strong> obscures distant target indicators; keep track of nearby glowing nodes. <strong>Cleavage Planes</strong> crack with orange warnings before shattering—never trace across active hazards!</p>
+            </div>
+            <div class="inst-card">
+              <h3>4. Controls</h3>
+              <ul class="key-list">
+                <li><kbd>Arrow Keys</kbd> / <kbd>WASD</kbd>: Move cursor across grid intersections</li>
+                <li><kbd>Space</kbd>: Select / add grid point to trace</li>
+                <li><kbd>Mouse Drag</kbd> or <kbd>Click</kbd>: Trace connected boundaries</li>
+                <li><kbd>Enter</kbd>: Complete &amp; validate closed territory</li>
+                <li><kbd>Backspace</kbd>: Undo previous point</li>
+                <li><kbd>R</kbd>: Reset current trace &nbsp;|&nbsp; <kbd>Esc</kbd> / <kbd>P</kbd>: Pause</li>
+              </ul>
+            </div>
+          </div>
+          <div class="panel-footer">
+            <button id="btn-inst-back" class="btn btn-primary">← Back</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS OVERLAY -->
+      <section id="screen-settings" class="overlay-screen hidden">
+        <div class="panel">
+          <h2>Settings</h2>
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>Master Sound Effects &amp; Synth Music</span>
+              <input type="checkbox" id="chk-sound" checked />
+            </label>
+            <label class="setting-row">
+              <span>Ambient Music Volume</span>
+              <input type="range" id="rng-music" min="0" max="100" value="45" />
+            </label>
+            <label class="setting-row">
+              <span>SFX Volume</span>
+              <input type="range" id="rng-sfx" min="0" max="100" value="70" />
+            </label>
+            <label class="setting-row">
+              <span>High-Contrast Grid Coordinates</span>
+              <input type="checkbox" id="chk-coords" checked />
+            </label>
+          </div>
+          <div class="panel-footer">
+            <button id="btn-settings-back" class="btn btn-primary">Save &amp; Back</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 5: PAUSE MENU -->
+      <section id="screen-paused" class="overlay-screen hidden">
+        <div class="panel">
+          <h2>Expedition Paused</h2>
+          <p class="panel-sub" id="pause-level-name">Level 1</p>
+          <div class="menu-buttons">
+            <button id="btn-resume" class="btn btn-primary">▶ Resume</button>
+            <button id="btn-pause-restart" class="btn">⟲ Restart Level</button>
+            <button id="btn-pause-instructions" class="btn">📜 Instructions</button>
+            <button id="btn-pause-sound" class="btn">🔊 Sound: ON</button>
+            <button id="btn-pause-menu" class="btn btn-danger">⌂ Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 6: LEVEL COMPLETE -->
+      <section id="screen-level-complete" class="overlay-screen hidden">
+        <div class="panel">
+          <p class="eyebrow success-text">SECTOR CALIBRATED</p>
+          <h2>Level Complete!</h2>
+          <div class="stats-summary" id="lc-stats"></div>
+          <div class="menu-buttons">
+            <button id="btn-next-level" class="btn btn-primary">Next Level →</button>
+            <button id="btn-lc-replay" class="btn">⟲ Replay Level</button>
+            <button id="btn-lc-menu" class="btn">⌂ Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 7: GAME OVER -->
+      <section id="screen-game-over" class="overlay-screen hidden">
+        <div class="panel">
+          <p class="eyebrow danger-text">PLANIMETER SHATTERED</p>
+          <h2>Game Over</h2>
+          <p class="panel-sub" id="go-reason">You ran out of lives.</p>
+          <div class="stats-summary" id="go-stats"></div>
+          <div class="menu-buttons">
+            <button id="btn-go-retry" class="btn btn-primary">⟲ Retry Level</button>
+            <button id="btn-go-levels" class="btn">◫ Level Select</button>
+            <button id="btn-go-menu" class="btn">⌂ Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 8: FINAL VICTORY -->
+      <section id="screen-victory" class="overlay-screen hidden">
+        <div class="panel">
+          <p class="eyebrow gold-text">GRAND QUARRY MASTERED</p>
+          <h2>Final Victory!</h2>
+          <p class="panel-sub">You calibrated all five volcanic glass sectors and mastered the Obsidian Planimeter.</p>
+          <div class="stats-summary" id="victory-stats"></div>
+          <div class="menu-buttons">
+            <button id="btn-vic-levels" class="btn btn-primary">◫ Replay Any Level</button>
+            <button id="btn-vic-menu" class="btn">⌂ Main Menu</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
