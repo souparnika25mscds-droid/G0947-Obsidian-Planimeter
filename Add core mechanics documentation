@@ -106,3 +106,9 @@ The documented game concept includes:
 This section describes the technologies used to develop OBSIDIAN PLANIMETER.
 
 The project technology details should be verified from the existing source files and project configuration.
+
+## Project Structure
+
+The project contains the files and resources required to develop and run OBSIDIAN PLANIMETER.
+
+Refer to the repository file structure to understand the organization of source code, assets, and documentation.
