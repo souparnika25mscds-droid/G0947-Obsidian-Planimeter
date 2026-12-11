@@ -85,3 +85,9 @@ Players interact with the puzzle environment by planning paths and tracing bound
 The game uses a grid-based puzzle environment.
 
 The grid helps organize the puzzle space and provides a structure for planning movements and tracing boundaries.
+
+## Territory Tracing
+
+Territory tracing is the central concept of the game.
+
+Players interact with the puzzle environment by planning paths and tracing boundaries to complete the required objectives.
