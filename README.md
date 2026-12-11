@@ -16,3 +16,8 @@ Players must:
 - Complete the given territory objectives.
 - Plan movements carefully.
 - Solve puzzles successfully.
+  ## Gameplay Description
+
+OBSIDIAN PLANIMETER is a 2D puzzle game set in a fantasy environment.
+
+The gameplay focuses on exploring the puzzle grid and completing territory-tracing challenges. Players must observe the environment and plan their movements carefully to achieve the objectives.
