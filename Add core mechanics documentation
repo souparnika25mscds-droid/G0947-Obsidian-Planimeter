@@ -125,3 +125,14 @@ Refer to the repository file structure to understand the organization of source 
 The game should be tested in a modern web browser that supports the technologies used by the project.
 
 Verify the game in the intended browser environment before use.
+
+## Testing
+
+Testing helps verify that the game works as expected.
+
+Check the following:
+- Game loading.
+- Player controls.
+- Puzzle interactions.
+- Territory-tracing behavior.
+- Game completion.
