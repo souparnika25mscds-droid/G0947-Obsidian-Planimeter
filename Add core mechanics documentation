@@ -112,3 +112,10 @@ The project technology details should be verified from the existing source files
 The project contains the files and resources required to develop and run OBSIDIAN PLANIMETER.
 
 Refer to the repository file structure to understand the organization of source code, assets, and documentation.
+
+## Setup Instructions
+
+1. Clone or download the repository.
+2. Open the project folder.
+3. Review the available project files.
+4. Follow the instructions supported by the project configuration to run the game.
